@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Kehadiran Mingguan — Admin / HEM</title>
+<style>
+:root{
+  --bg:#f4f6fb;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --accent:#2563eb;
+  --accent-soft:#e0edff;
+  --good:#16a34a;
+  --bad:#dc2626;
+  --warn:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+}
+.app-shell{
+  max-width:1100px;
+  margin:0 auto;
+  padding:16px 12px 32px;
+}
+header{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+}
+header .title-block{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+h1{
+  font-size:1.25rem;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:.72rem;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-weight:600;
+}
+.badge span{
+  font-size:.85em;
+}
+header .meta{
+  font-size:.78rem;
+  color:var(--muted);
+}
+.card{
+  background:var(--card);
+  border-radius:14px;
+  border:1px solid var(--line);
+  box-shadow:0 12px 30px rgba(15,23,42,.04);
+  padding:14px 14px 16px;
+  margin-bottom:14px;
+}
+.card h2{
+  font-size:.95rem;
+  margin-bottom:8px;
+}
+.card p.desc{
+  font-size:.8rem;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.grid{
+  display:grid;
+  gap:12px;
+}
+@media(min-width:768px){
+  .grid-2{grid-template-columns:1.3fr 1fr;}
+  .grid-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+.field-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:6px;
+}
+.field{
+  flex:1 1 120px;
+  min-width:0;
+}
+label{
+  display:block;
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+input[type="date"],
+select{
+  width:100%;
+  padding:7px 9px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  font-size:.8rem;
+  background:#f9fafb;
+}
+input[type="file"]{
+  display:block;
+  font-size:.78rem;
+}
+.controls-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:flex-end;
+  margin-top:10px;
+}
+button{
+  border:none;
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:.8rem;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--accent);
+  color:#fff;
+}
+button.secondary{
+  background:#e5e7eb;
+  color:#111827;
+}
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+.chip{
+  display:inline-flex;
+  padding:3px 7px;
+  border-radius:999px;
+  background:#f3f4f6;
+  font-size:.72rem;
+  color:var(--muted);
+  align-items:center;
+  gap:4px;
+}
+.chip-dot{
+  width:8px;height:8px;border-radius:50%;
+}
+.chip-dot.good{background:var(--good);}
+.chip-dot.bad{background:var(--bad);}
+.chip-dot.warn{background:var(--warn);}
+#status-bar{
+  font-size:.8rem;
+  color:var(--muted);
+  margin-top:6px;
+}
+#status-bar strong{color:var(--ink);}
+.week-summary{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:6px;
+}
+.week-summary .pill{
+  padding:6px 10px;
+  border-radius:999px;
+  background:#f9fafb;
+  border:1px solid var(--line);
+  font-size:.77rem;
+}
+.week-summary .pill strong{
+  margin-right:4px;
+}
+.day-grid{
+  display:grid;
+  gap:10px;
+  margin-top:10px;
+}
+@media(min-width:900px){
+  .day-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+.day-card{
+  border-radius:12px;
+  border:1px solid var(--line);
+  padding:10px 11px;
+  background:linear-gradient(135deg,#ffffff,#f9fbff);
+}
+.day-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:6px;
+  margin-bottom:6px;
+}
+.day-title{
+  font-size:.9rem;
+  font-weight:600;
+}
+.day-sub{
+  font-size:.75rem;
+  color:var(--muted);
+}
+.tag{
+  font-size:.7rem;
+  padding:3px 8px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-weight:600;
+}
+.day-metrics{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:6px;
+}
+.metric{
+  flex:1 1 70px;
+  min-width:0;
+  font-size:.78rem;
+}
+.metric-label{
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.metric-value{
+  font-weight:600;
+}
+.metric.bad .metric-value{color:var(--bad);}
+.metric.good .metric-value{color:var(--good);}
+.metric.warn .metric-value{color:var(--warn);}
+.reason-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:4px;
+  font-size:.75rem;
+}
+.reason-table th,
+.reason-table td{
+  text-align:left;
+  padding:3px 4px;
+}
+.reason-table th{
+  font-weight:600;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+}
+.reason-table td:last-child{
+  text-align:right;
+}
+.badge-empty{
+  font-size:.75rem;
+  color:var(--muted);
+  padding:4px 6px;
+  border-radius:8px;
+  background:#f3f4f6;
+  display:inline-block;
+  margin-top:4px;
+}
+small.hint{
+  font-size:.7rem;
+  color:var(--muted);
+}
+.footer-note{
+  font-size:.7rem;
+  color:var(--muted);
+  margin-top:10px;
+  text-align:right;
+}
+.footer-note span{
+  font-weight:600;
+  color:var(--accent);
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="title-block">
+      <h1>Dashboard Kehadiran Mingguan — Admin / HEM</h1>
+      <div class="badge">
+        <span>v2.0</span> • Ringkasan harian + sebab tidak hadir
+      </div>
+      <div class="meta">
+        Import CSV kehadiran → pilih minggu → lihat jumlah hadir, % & sebab tidak hadir bagi setiap hari.
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Langkah 1 · Import Data Kehadiran (CSV)</h2>
+    <p class="desc">
+      Gunakan data harian (seorang murid = satu rekod sehari). Pastikan fail mengandungi sekurang-kurangnya:
+      <strong>Tarikh</strong>, <strong>Status</strong> (H/HADIR/1), dan jika ada <strong>Sebab Tidak Hadir</strong>.
+    </p>
+    <div class="grid grid-2">
+      <div>
+        <label for="file-input">Fail CSV Kehadiran</label>
+        <input id="file-input" type="file" accept=".csv">
+        <small class="hint">
+          Pemisah boleh guna koma <code>,</code> atau titik bertindih <code>;</code>. Tarikh disokong: <code>YYYY-MM-DD</code> atau <code>DD/MM/YYYY</code>.
+        </small>
+        <div id="status-bar"></div>
+      </div>
+      <div>
+        <label>Petunjuk Status</label>
+        <div class="week-summary">
+          <div class="pill">
+            <span class="chip-dot good"></span>
+            <strong>Hadir</strong>:
+            <span>H, HADIR, 1, Y, YES</span>
+          </div>
+          <div class="pill">
+            <span class="chip-dot bad"></span>
+            <strong>Tidak Hadir</strong>:
+            <span>Nilai lain / kosong</span>
+          </div>
+        </div>
+        <small class="hint">
+          Logik ini boleh diubah dalam fungsi <code>isPresent()</code> dalam kod jika sekolah guna kod lain.
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Langkah 2 · Tetapan Lajur & Minggu</h2>
+    <p class="desc">
+      Selepas fail dibaca, pilih lajur yang betul dan minggu yang ingin dianalisis.
+    </p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="date-column">Lajur Tarikh</label>
+        <select id="date-column">
+          <option value="">— Belum ada data —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="status-column">Lajur Status Kehadiran</label>
+        <select id="status-column">
+          <option value="">— Belum ada data —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="reason-column">Lajur Sebab Tidak Hadir (opsyenal)</label>
+        <select id="reason-column">
+          <option value="">— Tiada / Tidak guna —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="field">
+        <label for="week-mode">Mod Minggu</label>
+        <select id="week-mode">
+          <option value="sun-thu">Ahad–Khamis (Kelantan, Group A)</option>
+          <option value="mon-fri">Isnin–Jumaat (Umum)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="anchor-date">Pilih Tarikh (Anchor Minggu)</label>
+        <input id="anchor-date" type="date">
+      </div>
+      <div>
+        <button id="show-week" disabled>
+          📊 Papar Ringkasan Mingguan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Langkah 3 · Ringkasan Mingguan Harian</h2>
+    <p class="desc">
+      Setiap kad di bawah mewakili satu hari persekolahan dalam minggu terpilih. Angka bergantung kepada bilangan rekod murid pada tarikh tersebut.
+    </p>
+
+    <div id="week-summary-bar" class="week-summary"></div>
+    <div id="day-cards" class="day-grid" style="margin-top:8px;"></div>
+
+    <div class="footer-note">
+      Dioptimumkan untuk rujukan pantas di skrin HEM · <span>Data kekal dalam peranti (tiada upload ke server)</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let rawRecords = [];
+let headers = [];
+
+// Utility: detect delimiter , or ;
+function detectDelimiter(line){
+  const comma = (line.match(/,/g)||[]).length;
+  const semi = (line.match(/;/g)||[]).length;
+  return semi > comma ? ';' : ',';
+}
+
+// Utility: parse CSV (simple, cukup untuk data biasa tanpa koma dalam medan)
+function parseCSV(text){
+  const lines = text.split(/\r?\n/).filter(l => l.trim()!=='');
+  if(!lines.length) return {headers:[], records:[]};
+  const delim = detectDelimiter(lines[0]);
+  const hdr = lines[0].split(delim).map(h => h.trim());
+  const records = [];
+  for(let i=1;i<lines.length;i++){
+    const row = lines[i].split(delim);
+    if(row.length === 1 && row[0].trim()==='') continue;
+    const obj = {};
+    hdr.forEach((h,idx)=>{
+      obj[h] = (row[idx] ?? '').trim();
+    });
+    records.push(obj);
+  }
+  return {headers:hdr, records};
+}
+
+// Utility: parse date string (YYYY-MM-DD or DD/MM/YYYY etc.)
+function parseDateValue(str){
+  if(!str) return null;
+  str = String(str).trim();
+  if(!str) return null;
+  // dd/mm/yyyy or d/m/yy
+  const m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if(m){
+    let d = parseInt(m[1],10);
+    let mo = parseInt(m[2],10)-1;
+    let y = parseInt(m[3],10);
+    if(y<100) y += 2000;
+    const dt = new Date(y,mo,d);
+    if(!isNaN(dt.getTime())) return dt;
+  }
+  const d2 = new Date(str);
+  if(!isNaN(d2.getTime())) return d2;
+  return null;
+}
+
+// Utility: normalise date to yyyy-mm-dd string
+function toYMD(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const d = String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+
+// Decide if a status value is "present"
+function isPresent(statusValue){
+  const v = String(statusValue ?? '').trim().toUpperCase();
+  if(!v) return false;
+  if(v === 'H' || v === 'HADIR' || v === '1' || v === 'Y' || v === 'YES') return true;
+  return false;
+}
+
+// Format date for display (e.g. 16/02/2025 (Ahad))
+function formatDisplayDate(date){
+  const days = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+  const d = String(date.getDate()).padStart(2,'0');
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const y = date.getFullYear();
+  return `${d}/${m}/${y} (${days[date.getDay()]})`;
+}
+
+// Calculate week start date based on mode and anchor
+function getWeekStart(anchor, mode){
+  const d = new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate());
+  const day = d.getDay(); // 0=Sun
+  let offset = 0;
+  if(mode === 'sun-thu'){
+    // start on Sunday (0)
+    offset = day; // days since Sunday
+  }else{
+    // mon-fri: start on Monday (1)
+    offset = (day + 6) % 7; // days since Monday
+  }
+  d.setDate(d.getDate() - offset);
+  return d;
+}
+
+// Populate column selectors based on headers
+function populateColumnSelectors(){
+  const dateSel = document.getElementById('date-column');
+  const statusSel = document.getElementById('status-column');
+  const reasonSel = document.getElementById('reason-column');
+
+  const makeOptions = (sel, includeEmpty)=>{
+    sel.innerHTML = '';
+    if(includeEmpty){
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '— Tiada / Tidak guna —';
+      sel.appendChild(opt);
+    }
+    headers.forEach(h=>{
+      const opt = document.createElement('option');
+      opt.value = h;
+      opt.textContent = h;
+      sel.appendChild(opt);
+    });
+  };
+
+  makeOptions(dateSel,false);
+  makeOptions(statusSel,false);
+  makeOptions(reasonSel,true);
+
+  // Auto-guess columns
+  const lower = h => h.toLowerCase();
+  const guess = (keywords) => headers.find(h => keywords.some(k => lower(h).includes(k))) || '';
+
+  dateSel.value = guess(['tarikh','date']) || headers[0] || '';
+  statusSel.value = guess(['status','hadir','kehadiran']) || headers[1] || '';
+  const guessedReason = guess(['sebab','reason','catatan']);
+  if(guessedReason) reasonSel.value = guessedReason;
+}
+
+// File input handler
+document.getElementById('file-input').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  const statusBar = document.getElementById('status-bar');
+  const showWeekBtn = document.getElementById('show-week');
+  statusBar.textContent = '';
+  rawRecords = [];
+  headers = [];
+  if(!file){
+    showWeekBtn.disabled = true;
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const text = evt.target.result;
+      const parsed = parseCSV(text);
+      headers = parsed.headers;
+      rawRecords = parsed.records;
+      if(!headers.length || !rawRecords.length){
+        statusBar.innerHTML = '<span style="color:var(--bad);">⚠️ Gagal membaca data. Sila semak format CSV.</span>';
+        showWeekBtn.disabled = true;
+        return;
+      }
+      populateColumnSelectors();
+      statusBar.innerHTML = `<strong>${rawRecords.length}</strong> rekod ditemui · <strong>${headers.length}</strong> lajur`;
+      showWeekBtn.disabled = false;
+    }catch(err){
+      console.error(err);
+      statusBar.innerHTML = '<span style="color:var(--bad);">⚠️ Ralat semasa membaca CSV.</span>';
+      showWeekBtn.disabled = true;
+    }
+  };
+  reader.readAsText(file,'utf-8');
+});
+
+// Show week button handler
+document.getElementById('show-week').addEventListener('click', function(){
+  const dateCol = document.getElementById('date-column').value;
+  const statusCol = document.getElementById('status-column').value;
+  const reasonCol = document.getElementById('reason-column').value;
+  const mode = document.getElementById('week-mode').value;
+  const anchorVal = document.getElementById('anchor-date').value;
+  const dayCards = document.getElementById('day-cards');
+  const weekSummaryBar = document.getElementById('week-summary-bar');
+
+  dayCards.innerHTML = '';
+  weekSummaryBar.innerHTML = '';
+
+  if(!rawRecords.length){
+    alert('Sila import fail CSV terlebih dahulu.');
+    return;
+  }
+  if(!dateCol || !statusCol){
+    alert('Sila pilih lajur Tarikh dan Status.');
+    return;
+  }
+  if(!anchorVal){
+    alert('Sila pilih satu tarikh anchor minggu.');
+    return;
+  }
+
+  const anchorDate = new Date(anchorVal);
+  if(isNaN(anchorDate.getTime())){
+    alert('Tarikh anchor tidak sah.');
+    return;
+  }
+
+  const start = getWeekStart(anchorDate, mode);
+
+  let weekTotal = 0, weekPresent = 0, weekAbsent = 0;
+
+  for(let i=0;i<5;i++){
+    const dayDate = new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    const dayKey = toYMD(dayDate);
+
+    // Filter records for this day
+    const dayRows = rawRecords.filter(rec=>{
+      const d = parseDateValue(rec[dateCol]);
+      if(!d) return false;
+      return toYMD(d) === dayKey;
+    });
+
+    const total = dayRows.length;
+    let present = 0;
+    let absent = 0;
+    const reasonsCount = {};
+
+    dayRows.forEach(rec=>{
+      const st = rec[statusCol];
+      if(isPresent(st)){
+        present++;
+      }else{
+        absent++;
+        if(reasonCol){
+          let r = (rec[reasonCol] ?? '').trim();
+          if(!r) r = 'Tiada sebab / kosong';
+          reasonsCount[r] = (reasonsCount[r] || 0) + 1;
+        }
+      }
+    });
+
+    weekTotal += total;
+    weekPresent += present;
+    weekAbsent += absent;
+
+    const presentPct = total ? (present/total*100) : 0;
+    const absentPct = total ? (absent/total*100) : 0;
+
+    // Determine status tag
+    let tagText = 'Tiada data';
+    let tagClass = '';
+    if(total === 0){
+      tagText = 'Tiada rekod';
+      tagClass = 'warn';
+    }else if(presentPct >= 95){
+      tagText = 'Cemerlang';
+      tagClass = 'good';
+    }else if(presentPct >= 90){
+      tagText = 'Baik';
+      tagClass = 'warn';
+    }else{
+      tagText = 'Perlu perhatian';
+      tagClass = 'bad';
+    }
+
+    const dayCard = document.createElement('div');
+    dayCard.className = 'day-card';
+
+    let reasonsHTML = '';
+    if(!reasonCol || Object.keys(reasonsCount).length === 0){
+      reasonsHTML = '<div class="badge-empty">Tiada data sebab / tiada murid tidak hadir direkodkan.</div>';
+    }else{
+      reasonsHTML = '<table class="reason-table"><thead><tr><th>Sebab Tidak Hadir</th><th>Bil.</th></tr></thead><tbody>';
+      Object.keys(reasonsCount).sort().forEach(reason=>{
+        reasonsHTML += `<tr><td>${reason}</td><td>${reasonsCount[reason]}</td></tr>`;
+      });
+      reasonsHTML += '</tbody></table>';
+    }
+
+    dayCard.innerHTML = `
+      <div class="day-header">
+        <div>
+          <div class="day-title">${formatDisplayDate(dayDate)}</div>
+          <div class="day-sub">${total ? `${total} rekod murid pada tarikh ini` : 'Tiada rekod murid pada tarikh ini'}</div>
+        </div>
+        <div class="tag ${tagClass}">
+          ${tagText}
+        </div>
+      </div>
+      <div class="day-metrics">
+        <div class="metric">
+          <div class="metric-label">Jumlah Murid</div>
+          <div class="metric-value">${total}</div>
+        </div>
+        <div class="metric good">
+          <div class="metric-label">Hadir</div>
+          <div class="metric-value">${present} ${total ? `(${presentPct.toFixed(1)}%)` : ''}</div>
+        </div>
+        <div class="metric bad">
+          <div class="metric-label">Tidak Hadir</div>
+          <div class="metric-value">${absent} ${total ? `(${absentPct.toFixed(1)}%)` : ''}</div>
+        </div>
+      </div>
+      ${reasonsHTML}
+    `;
+    dayCards.appendChild(dayCard);
+  }
+
+  if(weekTotal > 0){
+    const weekPresentPct = weekPresent/weekTotal*100;
+    const weekAbsentPct = weekAbsent/weekTotal*100;
+    weekSummaryBar.innerHTML = `
+      <div class="pill">
+        <strong>Minggu:</strong>
+        <span>${formatDisplayDate(start)} → ${formatDisplayDate(new Date(start.getFullYear(),start.getMonth(),start.getDate()+4))}</span>
+      </div>
+      <div class="pill">
+        <strong>Jumlah Rekod:</strong> ${weekTotal}
+      </div>
+      <div class="pill">
+        <span class="chip-dot good"></span>
+        <strong>Hadir:</strong> ${weekPresent} (${weekPresentPct.toFixed(1)}%)
+      </div>
+      <div class="pill">
+        <span class="chip-dot bad"></span>
+        <strong>Tidak Hadir:</strong> ${weekAbsent} (${weekAbsentPct.toFixed(1)}%)
+      </div>
+    `;
+  }else{
+    weekSummaryBar.innerHTML = '<div class="pill">Tiada rekod murid untuk minggu terpilih.</div>';
+  }
+});
+</script>
+</body>
+</html>
